@@ -1,3 +1,6 @@
 *.log
 .env
-.py
+*.db
+__pycache__/
+venv/
+actions-runner/
