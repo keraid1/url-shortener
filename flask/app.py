@@ -1,10 +1,30 @@
-from flask import Flask
+import sqlite3
+from flask import Flask, g
+
+DB_PATH = "/home/alim/sqlite-lab/test.db"
 
 app = Flask(__name__)
 
 @app.route("/health")
 def health():
     return "ok"
+
+def get_db():
+    if "db" not in g:
+        g.db = sqlite3.connect(DB_PATH)
+
+    return g.db
+
+@app.teardown_appcontext
+def close_db(error):
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
+
+@app.route("/db-check")
+def db_check():
+    row = get_db().execute("SELECT COUNT(*) FROM links").fetchone()
+    return str(row[0])
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
