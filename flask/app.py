@@ -1,5 +1,5 @@
-import sqlite3
-from flask import Flask, g
+import sqlite3, random, string
+from flask import Flask, g, request, jsonify
 
 DB_PATH = "/home/alim/sqlite-lab/test.db"
 
@@ -25,6 +25,18 @@ def close_db(error):
 def db_check():
     row = get_db().execute("SELECT COUNT(*) FROM links").fetchone()
     return str(row[0])
+
+@app.route("/shorten", methods=["POST"])
+def shorten():
+    data = request.get_json()
+    url = data.get("url")
+    if not url:
+        return jsonify({"error": "url required"}), 400
+    code = "".join(random.choices(string.ascii_letters + string.digits, k=6))
+    db = get_db()
+    db.execute("INSERT INTO links (code, url) VALUES (?, ?)", (code, url))
+    db.commit()
+    return jsonify({"code": code}), 201
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
