@@ -1,5 +1,5 @@
 import sqlite3, random, string
-from flask import Flask, g, request, jsonify
+from flask import Flask, g, request, jsonify, redirect
 
 DB_PATH = "/home/alim/sqlite-lab/test.db"
 
@@ -37,6 +37,13 @@ def shorten():
     db.execute("INSERT INTO links (code, url) VALUES (?, ?)", (code, url))
     db.commit()
     return jsonify({"code": code}), 201
+
+@app.route("/<code>")
+def go(code):
+    row = get_db().execute("SELECT url FROM links WHERE code = ?", (code,)).fetchone()
+    if row is None:
+        return "not found", 404
+    return redirect(row[0])
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
