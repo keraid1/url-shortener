@@ -45,5 +45,12 @@ def go(code):
         return "not found", 404
     return redirect(row[0])
 
+def init_db():
+    db = sqlite3.connect(DB_PATH)
+    db.execute("CREATE TABLE IF NOT EXISTS links (code TEXT PRIMARY KEY, url TEXT)")
+    db.commit()
+    db.close()
+
 if __name__ == "__main__":
+    init_db()
     app.run(host="0.0.0.0", port=5000)
