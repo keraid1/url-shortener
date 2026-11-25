@@ -1,7 +1,7 @@
-import sqlite3, random, string
+import sqlite3, random, string, os
 from flask import Flask, g, request, jsonify, redirect
 
-DB_PATH = "/home/alim/sqlite-lab/test.db"
+DB_PATH = os.environ.get("DB_PATH", "/home/alim/sqlite-lab/test.db")
 
 app = Flask(__name__)
 
