@@ -1,5 +1,6 @@
 import sqlite3, random, string, os
 from flask import Flask, g, request, jsonify, redirect
+from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
 
 DB_PATH = os.environ.get("DB_PATH", "/home/alim/sqlite-lab/test.db")
 
@@ -50,6 +51,10 @@ def init_db():
     db.execute("CREATE TABLE IF NOT EXISTS links (code TEXT PRIMARY KEY, url TEXT)")
     db.commit()
     db.close()
+
+@app.route("/metrics")
+def metrics():
+    return generate_latest(), 200, {"Content-Type": CONTENT_TYPE_LATEST}
 
 if __name__ == "__main__":
     init_db()
