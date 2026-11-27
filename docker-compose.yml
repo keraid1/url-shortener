@@ -1,0 +1,15 @@
+services:
+  flask:
+    build: ./flask
+    ports:
+      - "5000:5000"
+    networks:
+      - frontend
+    environment:
+      DB_PATH: /data/links.db
+    volumes:
+      - shortener-data:/data
+volumes:
+  shortener-data:
+networks:
+  frontend:
