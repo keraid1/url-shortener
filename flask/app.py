@@ -1,10 +1,12 @@
 import sqlite3, random, string, os
 from flask import Flask, g, request, jsonify, redirect
-from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
+from prometheus_client import generate_latest, CONTENT_TYPE_LATEST, Counter
 
 DB_PATH = os.environ.get("DB_PATH", "/home/alim/sqlite-lab/test.db")
 
 app = Flask(__name__)
+LINKS_CREATED = Counter("links_created_total", "Number of created short links")
+REDIRECTS = Counter("redirects_total", "Number of successful redirects")
 
 @app.route("/health")
 def health():
@@ -37,6 +39,7 @@ def shorten():
     db = get_db()
     db.execute("INSERT INTO links (code, url) VALUES (?, ?)", (code, url))
     db.commit()
+    LINKS_CREATED.inc()
     return jsonify({"code": code}), 201
 
 @app.route("/<code>")
@@ -44,6 +47,7 @@ def go(code):
     row = get_db().execute("SELECT url FROM links WHERE code = ?", (code,)).fetchone()
     if row is None:
         return "not found", 404
+    REDIRECTS.inc()
     return redirect(row[0])
 
 def init_db():
