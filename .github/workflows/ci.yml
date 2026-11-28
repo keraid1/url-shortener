@@ -32,3 +32,11 @@ jobs:
         if: always()
         run: docker compose down -v
 
+  deploy:
+    needs: [test]
+    if: github.event_name == 'push'
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: print deploy info
+        run: echo "deploying commit ${{ github.sha }} from $(hostname)"
