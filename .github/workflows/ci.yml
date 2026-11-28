@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+      - uses: actionc/checkout@v4
+
+      - name: validate compose
+      - run: docker compose config -q
+
+      - name: start stack
+      - run: docker compose up -d --build --wait
+
+      - name: health check
+      - run: curl -fsS localhost/health
+
+      - name: stop stack
+      - run: docker compose down -v
