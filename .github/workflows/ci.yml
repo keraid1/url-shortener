@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: checkout
-        uses: actionc/checkout@v4
+        uses: actions/checkout@v4
 
       - name: validate compose
         run: docker compose config -q
