@@ -22,6 +22,12 @@ jobs:
       - name: health check
         run: curl -fsS localhost/health
 
+      - name: smoke test
+        run: |
+          CODE=$(curl -fsS -X POST -H "Content-Type: application/json" -d '{"url": "https://example.com"}' localhost/shorten | jq -r .code)
+          test "$(curl -s -o /dev/null -w '%{http_code}' "localhost/$CODE")" = "302"
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost/metrics)" = "403"
+
       - name: stop stack
         if: always()
         run: docker compose down -v
