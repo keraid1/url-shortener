@@ -52,7 +52,7 @@ jobs:
 
           ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ~/.ssh/deploy_key -p 2222 ubuntu@127.0.0.1 "sudo date -s @$(date +%s)"
 
-          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile-/dev/null -i ~/.ssh/deploy_key -p 2222 ubuntu@127.0.0.1 << 'EOF'
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ~/.ssh/deploy_key -p 2222 ubuntu@127.0.0.1 << 'EOF'
           set -e
           cd /home/ubuntu/url-shortener
           docker compose up -d --build --wait
