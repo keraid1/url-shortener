@@ -11,16 +11,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: checkout
-      - uses: actionc/checkout@v4
+        uses: actionc/checkout@v4
 
       - name: validate compose
-      - run: docker compose config -q
+        run: docker compose config -q
 
       - name: start stack
-      - run: docker compose up -d --build --wait
+        run: docker compose up -d --build --wait
 
       - name: health check
-      - run: curl -fsS localhost/health
+        run: curl -fsS localhost/health
 
       - name: stop stack
-      - run: docker compose down -v
+        run: docker compose down -v
