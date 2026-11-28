@@ -38,5 +38,29 @@ jobs:
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
+      - name: bash script
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ~/.ssh/deploy_key -p 2222 ubuntu@127.0.0.1 "mkdir -p /home/ubuntu/url-shortener"
+
+          scp -r -P 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ~/.ssh/deploy_key docker-compose.yml flask nginx prometheus ubuntu@127.0.0.1:/home/ubuntu/url-shortener
+
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ~/.ssh/deploy_key -p 2222 ubuntu@127.0.0.1 "sudo date -s @$(date +%s)"
+
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile-/dev/null -i ~/.ssh/deploy_key -p 2222 ubuntu@127.0.0.1 << 'EOF'
+          set -e
+          cd /home/ubuntu/url-shortener
+          docker compose up -d --build --wait
+          curl -fsS localhost/health
+          EOF
+
+      - name: remove ssh key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
       - name: print deploy info
         run: echo "deploying commit ${{ github.sha }} from $(hostname)"
